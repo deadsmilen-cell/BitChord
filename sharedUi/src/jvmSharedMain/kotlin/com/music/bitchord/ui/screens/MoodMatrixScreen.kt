@@ -397,7 +397,7 @@ private fun MoodMatrix(
                 }
             }
 
-            drawCircle(Color.Black.copy(alpha = .30f), radius = 24.dp.toPx(), center = thumb + Offset(0f, 4.dp))
+            drawCircle(Color.Black.copy(alpha = .30f), radius = 24.dp.toPx(), center = thumb + Offset(0f, 4.dp.toPx()))
             drawCircle(Color(0xFFF4F4F6), radius = 21.dp.toPx(), center = thumb)
         }
 
