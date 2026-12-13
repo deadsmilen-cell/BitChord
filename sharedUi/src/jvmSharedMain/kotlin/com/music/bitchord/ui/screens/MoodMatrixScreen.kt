@@ -1,5 +1,7 @@
 package com.music.bitchord.ui.screens
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -54,6 +56,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import kotlin.math.roundToInt
 import com.music.bitchord.sharedui.resources.Res
 import com.music.bitchord.sharedui.resources.mood_chip_favorite
 import com.music.bitchord.sharedui.resources.mood_chip_foreign
@@ -324,6 +327,18 @@ private fun MoodMatrix(
 ) {
     val haptics = rememberHaptics()
     var lastCell by remember { mutableIntStateOf(-1) }
+    // Кругляшок стоит строго на узле сетки: позиция квантуется до точки,
+    // а между точками едет пружиной, без «свободного» плавания.
+    val snapV by animateFloatAsState(
+        targetValue = (valence * (DOTS - 1)).roundToInt() / (DOTS - 1f),
+        animationSpec = spring(dampingRatio = .8f, stiffness = 500f),
+        label = "thumbV",
+    )
+    val snapE by animateFloatAsState(
+        targetValue = (energy * (DOTS - 1)).roundToInt() / (DOTS - 1f),
+        animationSpec = spring(dampingRatio = .8f, stiffness = 500f),
+        label = "thumbE",
+    )
 
     fun moveTo(position: Offset, size: Size) {
         if (size.width <= 0f || size.height <= 0f) return
@@ -372,7 +387,10 @@ private fun MoodMatrix(
             cornerGlow(Offset(0f, h), Color(0xFF6A4E9E), w * .95f)
             cornerGlow(Offset(w, h), Color(0xFF357562), w * .95f)
 
-            val thumb = Offset(valence * w, (1f - energy) * h)
+            val insetX = 20.dp.toPx()
+            val insetY = 34.dp.toPx()
+            // Тот же узел, что и точка сетки: thumb живёт на пересечении.
+            val thumb = Offset(insetX + snapV * (w - insetX * 2), insetY + (1f - snapE) * (h - insetY * 2))
             drawCircle(
                 brush = Brush.radialGradient(
                     colors = listOf(Color.White.copy(alpha = .18f), Color.Transparent),
@@ -383,8 +401,6 @@ private fun MoodMatrix(
                 center = thumb,
             )
 
-            val insetX = 20.dp.toPx()
-            val insetY = 34.dp.toPx()
             val stepX = (w - insetX * 2) / (DOTS - 1)
             val stepY = (h - insetY * 2) / (DOTS - 1)
             for (row in 0 until DOTS) {
