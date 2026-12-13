@@ -229,4 +229,14 @@
     <string name="mood_matrix_energy_2">Среднее</string>
     <string name="mood_matrix_energy_3">Бодрое</string>
     <string name="mood_matrix_energy_4">Очень бодрое</string>
+    <string name="mood_wave_title">Настроить волну</string>
+    <string name="mood_corner_energetic">ЭНЕРГИЧНОЕ</string>
+    <string name="mood_corner_happy">ВЕСЁЛОЕ</string>
+    <string name="mood_corner_sad">ГРУСТНОЕ</string>
+    <string name="mood_corner_calm">СПОКОЙНОЕ</string>
+    <string name="mood_chip_favorite">Любимое</string>
+    <string name="mood_chip_rare">Редкое</string>
+    <string name="mood_chip_russian">Русское</string>
+    <string name="mood_chip_foreign">Иностранное</string>
+    <string name="mood_chip_instrumental">Без слов</string>
 </resources>

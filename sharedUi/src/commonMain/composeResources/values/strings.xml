@@ -311,4 +311,14 @@
     <string name="mood_matrix_energy_2">Medium</string>
     <string name="mood_matrix_energy_3">Energetic</string>
     <string name="mood_matrix_energy_4">Very energetic</string>
+    <string name="mood_wave_title">Tune your wave</string>
+    <string name="mood_corner_energetic">ENERGETIC</string>
+    <string name="mood_corner_happy">HAPPY</string>
+    <string name="mood_corner_sad">SAD</string>
+    <string name="mood_corner_calm">CALM</string>
+    <string name="mood_chip_favorite">Favourite</string>
+    <string name="mood_chip_rare">Rare</string>
+    <string name="mood_chip_russian">Russian</string>
+    <string name="mood_chip_foreign">Foreign</string>
+    <string name="mood_chip_instrumental">No words</string>
 </resources>
