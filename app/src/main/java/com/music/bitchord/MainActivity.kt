@@ -369,6 +369,7 @@ import com.music.bitchord.ui.screens.MixesScreen
 import com.music.bitchord.ui.screens.LibraryGridPage
 import com.music.bitchord.ui.screens.LibraryScreen
 import com.music.bitchord.ui.screens.MoodGenrePlaylistsScreen
+import com.music.bitchord.ui.screens.MoodMatrixScreen
 import com.music.bitchord.ui.screens.SearchScreen
 import com.music.bitchord.data.settings.SongSort
 import com.music.bitchord.ui.onboarding.OnboardingScreen
@@ -1839,6 +1840,44 @@ private fun BitChordApp(
             title,
         )
     }
+    /**
+     * A point on the mood matrix: its own station, blended from the mood
+     * categories around that point. The page's button spins until the queue is
+     * built; a failed request leaves the current queue alone.
+     */
+    var moodMatrixLoading by remember { mutableStateOf(false) }
+    val playMoodMatrix: (Float, Float) -> Unit = { valence, energy ->
+        if (controller != null && !refusedByHost() && !moodMatrixLoading) {
+            moodMatrixLoading = true
+            val request = ++playRequestGeneration
+            scope.launch {
+                try {
+                    val songs = TopPicks.matrixQueue(valence, energy).getOrNull().orEmpty()
+                    if (request != playRequestGeneration) return@launch
+                    val activeController = controller ?: return@launch
+                    if (songs.isEmpty()) {
+                        Toast.makeText(context, R.string.couldnt_load_tracks, Toast.LENGTH_SHORT).show()
+                        return@launch
+                    }
+                    val label = context.getString(R.string.mood_matrix_title)
+                    val station = songs.map {
+                        it.copy(
+                            radioName = label,
+                            playbackSource = label,
+                            playbackSourceType = PlaybackSourceType.EXPLORE,
+                            playbackSourceId = "mood-matrix",
+                        )
+                    }
+                    activeRadioSeed = null
+                    activeController.beginRadioQueue()
+                    activeController.playSongs(station, 0)
+                    activeController.commitRadioQueue()
+                } finally {
+                    moodMatrixLoading = false
+                }
+            }
+        }
+    }
     val addToQueue: (Song) -> Unit = { song ->
         scope.launch {
             if (refusedByHost()) return@launch
@@ -3142,6 +3181,12 @@ private fun BitChordApp(
                                 onClick = playMood,
                                 contentPadding = listPadding,
                             )
+                        } else if (pageRoute == AppRoute.MoodMatrix) {
+                            MoodMatrixScreen(
+                                loading = moodMatrixLoading,
+                                onPlay = playMoodMatrix,
+                                contentPadding = listPadding,
+                            )
                         } else if (pageRoute == AppRoute.Replay) {
                             ReplayScreen(
                                 state = replay,
@@ -3659,6 +3704,7 @@ private fun BitChordApp(
                                 onRefresh = { viewModel.refresh(MainViewModel.Feed.EXPLORE) },
                                 pullState = explorePull,
                                 contentPadding = listPadding,
+                                onMoodMatrixClick = { navigator.push(AppRoute.MoodMatrix) },
                             )
                             TAB_SEARCH -> SearchScreen(
                                 query = query,
@@ -3997,6 +4043,7 @@ private fun BitChordApp(
                         is AppRoute.LibraryShowAll -> route.shelf.title
                         is AppRoute.ArtistShelf -> route.shelf.title
                         AppRoute.Moods -> stringResource(R.string.find_your_mood)
+                        AppRoute.MoodMatrix -> stringResource(R.string.mood_matrix_title)
                         AppRoute.AccountScrobbling -> stringResource(R.string.account_scrobbling)
                         AppRoute.Sources -> stringResource(R.string.sources)
                         AppRoute.ListenTogether -> stringResource(R.string.listen_together)

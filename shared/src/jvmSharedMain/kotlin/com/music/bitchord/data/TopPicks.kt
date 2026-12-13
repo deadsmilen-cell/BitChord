@@ -505,6 +505,88 @@ object TopPicks {
         else -> emptyList()
     }
 
+    // ---- Mood matrix --------------------------------------------------------
+
+    /**
+     * A station for a point on the mood matrix: [valence] runs 0 (sad) to 1
+     * (happy), [energy] 0 (calm) to 1 (energetic).
+     *
+     * Each corner of the matrix is a blend of YouTube Music's own mood
+     * categories, and the point's four corner weights decide which of them
+     * are drawn — so moving the point a little changes the mix a little,
+     * rather than jumping between whole stations. The category pages are
+     * cached by [YtMusicRepository], so only the first tap pays for them;
+     * later taps just draw different playlists.
+     */
+    suspend fun matrixQueue(valence: Float, energy: Float): Result<List<Song>> = coroutineScope {
+        val v = valence.coerceIn(0f, 1f)
+        val e = energy.coerceIn(0f, 1f)
+        val corners = listOf(
+            // Calm and sad: the blue end of YouTube's sad category.
+            (1 - v) * (1 - e) to listOf(TopPickMood.FEELING_BLUE to 1f),
+            // Energetic and sad: break-up songs first, then high-voltage tracks.
+            (1 - v) * e to listOf(TopPickMood.HEARTBREAK to .55f, TopPickMood.ENERGY to .45f),
+            // Calm and happy: laid-back, acoustic, easy.
+            v * (1 - e) to listOf(TopPickMood.RELAX to .6f, TopPickMood.CHILL to .4f),
+            // Energetic and happy: party and feel-good.
+            v * e to listOf(TopPickMood.PARTY to .6f, TopPickMood.ENERGY to .4f),
+        )
+        val weights = linkedMapOf<TopPickMood, Float>()
+        corners.forEach { (corner, moods) ->
+            moods.forEach { (mood, share) ->
+                weights[mood] = (weights[mood] ?: 0f) + corner * share
+            }
+        }
+        val chosenMoods = weights.entries
+            .filter { it.value > MATRIX_MIN_WEIGHT }
+            .sortedByDescending { it.value }
+            .take(MATRIX_PLAYLISTS)
+            .map { it.key }
+        if (chosenMoods.isEmpty()) {
+            return@coroutineScope Result.failure(IllegalStateException("mood matrix point has no mood"))
+        }
+
+        val hints = regionHints()
+        val playlists = chosenMoods.map { mood ->
+            async { matrixPlaylist(mood, hints) }
+        }.awaitAll().filterNotNull().distinctBy { it.browseId }
+        if (playlists.isEmpty()) {
+            return@coroutineScope Result.failure(IllegalStateException("no playlists for the mood matrix"))
+        }
+
+        val songs = playlists.map { item ->
+            async {
+                val playlistId = item.browseId!!.removePrefix("VL")
+                YtMusicRepository.playlistAsAudio(playlistId).getOrNull()?.takeIf { it.isNotEmpty() }
+                    ?: YtMusicRepository.browseSongs(item.browseId!!).getOrNull()?.songs.orEmpty()
+            }
+        }.awaitAll().flatten()
+            .distinctBy { it.videoId }
+            .shuffled()
+            .take(MOOD_QUEUE)
+        if (songs.isEmpty()) Result.failure(IllegalStateException("mood matrix playlists were empty"))
+        else Result.success(songs)
+    }
+
+    /** One playlist from [mood]'s category, preferring the listener's own scene. */
+    private suspend fun matrixPlaylist(mood: TopPickMood, hints: List<String>): ShelfItem? {
+        val shelves = YtMusicRepository.moodGenreShelves(TopPickMood.CATEGORY_BROWSE_ID, mood.params)
+            .getOrNull().orEmpty()
+        val playlists = { shelf: HomeShelf -> shelf.items.filter { it.browseId?.startsWith("VL") == true } }
+        val candidates = shelves.filter { playlists(it).isNotEmpty() }
+        if (candidates.isEmpty()) return null
+        val score = { shelf: HomeShelf ->
+            val title = shelf.title.lowercase(Locale.ROOT)
+            2 * mood.shelfWords.count { it in title } + hints.count { it.isNotBlank() && it in title }
+        }
+        val best = candidates.maxOf(score)
+        val shelf = candidates.filter { score(it) == best }.random()
+        return playlists(shelf).randomOrNull()
+    }
+
+    private const val MATRIX_PLAYLISTS = 4
+    private const val MATRIX_MIN_WEIGHT = .06f
+
     private val YEAR = Regex("""\b(19|20)\d{2}\b""")
     private val SINGLE = Regex("""\b(Single|EP)\b""")
 

@@ -209,4 +209,24 @@
     <string name="queue_add_all_to_playlist">Добавить все в плейлист</string>
     <string name="mixes_yours">Ваши миксы</string>
     <string name="mixes_none">Миксов пока нет. Продолжайте слушать, и YouTube Music создаст их для вас.</string>
+    <string name="mood_matrix_card_title">Матрица настроения</string>
+    <string name="mood_matrix_card_subtitle">Настроение × энергия: одна точка — свой микс</string>
+    <string name="mood_matrix_intro">Две оси, одна точка: по горизонтали — настроение, по вертикали — энергия.</string>
+    <string name="mood_matrix_hint">Тяни точку или коснись клетки — соберём микс под это место.</string>
+    <string name="mood_matrix_play">Слушать микс</string>
+    <string name="mood_matrix_loading">Собираем микс…</string>
+    <string name="mood_matrix_top_left">Бодрое и грустное</string>
+    <string name="mood_matrix_top_right">Бодрое и весёлое</string>
+    <string name="mood_matrix_bottom_left">Спокойное и грустное</string>
+    <string name="mood_matrix_bottom_right">Спокойное и весёлое</string>
+    <string name="mood_matrix_valence_0">Очень грустное</string>
+    <string name="mood_matrix_valence_1">Грустное</string>
+    <string name="mood_matrix_valence_2">Смешанное</string>
+    <string name="mood_matrix_valence_3">Весёлое</string>
+    <string name="mood_matrix_valence_4">Очень весёлое</string>
+    <string name="mood_matrix_energy_0">Очень спокойное</string>
+    <string name="mood_matrix_energy_1">Спокойное</string>
+    <string name="mood_matrix_energy_2">Среднее</string>
+    <string name="mood_matrix_energy_3">Бодрое</string>
+    <string name="mood_matrix_energy_4">Очень бодрое</string>
 </resources>

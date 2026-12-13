@@ -291,4 +291,24 @@
     <string name="queue_download">Download</string>
     <string name="queue_selection_remove">Remove</string>
     <string name="queue_add_all_to_playlist">Add all to playlist</string>
+    <string name="mood_matrix_card_title">Mood matrix</string>
+    <string name="mood_matrix_card_subtitle">Mood × energy: drag one point, get a mix</string>
+    <string name="mood_matrix_intro">Two axes, one point: across is how you feel, up is how much energy you want.</string>
+    <string name="mood_matrix_hint">Drag the point or tap a cell. We'll build a mix for that exact spot.</string>
+    <string name="mood_matrix_play">Play mix</string>
+    <string name="mood_matrix_loading">Building your mix…</string>
+    <string name="mood_matrix_top_left">Energetic &amp; sad</string>
+    <string name="mood_matrix_top_right">Energetic &amp; happy</string>
+    <string name="mood_matrix_bottom_left">Calm &amp; sad</string>
+    <string name="mood_matrix_bottom_right">Calm &amp; happy</string>
+    <string name="mood_matrix_valence_0">Very sad</string>
+    <string name="mood_matrix_valence_1">Sad</string>
+    <string name="mood_matrix_valence_2">Mixed</string>
+    <string name="mood_matrix_valence_3">Happy</string>
+    <string name="mood_matrix_valence_4">Very happy</string>
+    <string name="mood_matrix_energy_0">Very calm</string>
+    <string name="mood_matrix_energy_1">Calm</string>
+    <string name="mood_matrix_energy_2">Medium</string>
+    <string name="mood_matrix_energy_3">Energetic</string>
+    <string name="mood_matrix_energy_4">Very energetic</string>
 </resources>

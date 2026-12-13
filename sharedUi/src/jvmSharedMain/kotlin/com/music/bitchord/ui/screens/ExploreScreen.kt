@@ -15,7 +15,10 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
@@ -68,6 +71,8 @@ fun ExploreScreen(
     modifier: Modifier = Modifier,
     /** The big "Explore" heading; the desktop's pages carry none. */
     showTitle: Boolean = true,
+    /** Opens the 2D mood matrix; the card is only drawn when this is set. */
+    onMoodMatrixClick: (() -> Unit)? = null,
 ) {
     PullToRefresh(
         refreshing = refreshing,
@@ -99,6 +104,19 @@ fun ExploreScreen(
                         )
                     }
                 }
+                if (onMoodMatrixClick != null) {
+                    item(key = "mood-matrix") {
+                        MoodMatrixCard(
+                            onClick = onMoodMatrixClick,
+                            modifier = Modifier.padding(
+                                start = PAGE_GUTTER,
+                                end = PAGE_GUTTER,
+                                top = if (showTitle) 0.dp else 8.dp,
+                                bottom = 14.dp,
+                            ),
+                        )
+                    }
+                }
                 when (state) {
                     UiState.Loading -> item { ExploreSkeletonRows(columns) }
                     is UiState.Error -> item {
@@ -118,6 +136,70 @@ fun ExploreScreen(
             }
         }
     }
+}
+
+@Composable
+private fun MoodMatrixCard(onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = modifier
+            .fillMaxWidth()
+            .height(112.dp)
+            .clip(RoundedCornerShape(22.dp))
+            .background(
+                Brush.horizontalGradient(
+                    listOf(Color(0xFF2A2F5C), Color(0xFF6A2E60), Color(0xFFB65C2E)),
+                ),
+            )
+            .clickable(onClick = onClick)
+            .padding(horizontal = 18.dp, vertical = 14.dp),
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(
+                text = stringResource(Res.string.mood_matrix_card_title),
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.SemiBold,
+                color = Color.White,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Spacer(Modifier.height(5.dp))
+            Text(
+                text = stringResource(Res.string.mood_matrix_card_subtitle),
+                style = MaterialTheme.typography.bodySmall,
+                color = Color.White.copy(alpha = .74f),
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        Spacer(Modifier.width(14.dp))
+        MoodMatrixThumb()
+    }
+}
+
+/** The card's own little matrix: 25 coloured cells, calm at the bottom. */
+@Composable
+private fun MoodMatrixThumb() {
+    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+        repeat(5) { row ->
+            Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+                repeat(5) { column ->
+                    Box(
+                        Modifier
+                            .size(9.dp)
+                            .clip(RoundedCornerShape(2.5.dp))
+                            .background(moodMatrixHeroColor(column / 4f, 1f - row / 4f)),
+                    )
+                }
+            }
+        }
+    }
+}
+
+private fun moodMatrixHeroColor(valence: Float, energy: Float): Color {
+    val calm = lerp(Color(0xFF4B5E9C), Color(0xFF3E8C7C), valence)
+    val lively = lerp(Color(0xFF9C4A8E), Color(0xFFE08A3C), valence)
+    return lerp(calm, lively, energy)
 }
 
 @Composable
